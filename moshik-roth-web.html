@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Who is Moshik Roth – דף לימוד</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Secular+One&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#F1EEF4; --surface:#FFFFFF; --surface2:#F7F4F9; --ink:#231B2B; --muted:#5E5568; --line:#DAD2E0;
+  --plum:#7A2E6B; --plum-ink:#FFFFFF; --teal:#13706A; --gold:#9A6A00;
+  --ok:#11784A; --okbg:#E3F4EA; --bad:#B3470F; --badbg:#FCEBE0; --focus:#7A2E6B; --mark:rgba(255,196,0,.32); --markline:#E0A800;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#17131B; --surface:#221C28; --surface2:#2A2331; --ink:#EEE8F2; --muted:#B0A6BA; --line:#3B3243;
+    --plum:#E59AD5; --plum-ink:#1E1022; --teal:#5FCFC5; --gold:#E8BB55;
+    --ok:#5CD39A; --okbg:#173527; --bad:#F59A62; --badbg:#3A2418; --focus:#E59AD5; --mark:rgba(255,196,0,.28); --markline:#FFC933;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#17131B; --surface:#221C28; --surface2:#2A2331; --ink:#EEE8F2; --muted:#B0A6BA; --line:#3B3243;
+  --plum:#E59AD5; --plum-ink:#1E1022; --teal:#5FCFC5; --gold:#E8BB55;
+  --ok:#5CD39A; --okbg:#173527; --bad:#F59A62; --badbg:#3A2418; --focus:#E59AD5; --mark:rgba(255,196,0,.28); --markline:#FFC933;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Assistant',Arial,sans-serif;font-size:18px;line-height:1.55;padding-bottom:env(safe-area-inset-bottom,0px)}
+h1,h2,h3{font-family:'Secular One','Assistant',Arial,sans-serif;font-weight:400;margin:0}
+button,select,input,textarea{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.en{unicode-bidi:isolate}
+
+header.top{padding:16px 16px 0;max-width:1500px;margin:0 auto}
+header.top h1{font-size:clamp(26px,4vw,36px);line-height:1.15}
+header.top p{margin:4px 0 0;color:var(--muted)}
+.tabs{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;gap:8px;padding:10px 16px;max-width:1500px;margin:0 auto;padding-top:calc(10px + env(safe-area-inset-top,0px))}
+.tab{flex:1;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:10px;font-weight:700}
+.tab[aria-selected="true"]{background:var(--plum);border-color:var(--plum);color:var(--plum-ink)}
+
+.layout{max-width:1500px;margin:0 auto;padding:0 16px 48px}
+.pane-read,.pane-practice{min-width:0}
+body[data-tab="read"] .pane-practice{display:none}
+body[data-tab="practice"] .pane-read{display:none}
+@media (min-width:1100px){
+  .tabs{display:none}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:start;padding-top:12px}
+  body[data-tab] .pane-read, body[data-tab] .pane-practice{display:block}
+  .pane-practice{grid-column:1;grid-row:1}
+  .pane-read{grid-column:2;grid-row:1;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;border-radius:16px}
+}
+
+/* reading pane */
+.readbox{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}
+.readbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.seg{display:flex;border:2px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:none;background:var(--surface);color:var(--ink);padding:6px 14px;font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--plum);color:var(--plum-ink)}
+.zoom{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:15px}
+.zoom button{width:36px;height:36px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700}
+.scan-wrap{overflow:auto;border-radius:10px;border:1px solid var(--line);background:#fff}
+.scan{position:relative;width:100%;direction:ltr}
+.scan img{display:block;width:100%;height:auto}
+.hl{position:absolute;background:var(--mark);outline:3px solid var(--markline);border-radius:6px;pointer-events:none;opacity:0;transition:opacity .3s}
+.hl.on{opacity:1}
+.note{font-size:15px;color:var(--muted);margin:8px 2px 0}
+details.aid{margin-top:12px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+details.aid summary{cursor:pointer;font-weight:700}
+details.aid[open] summary{margin-bottom:8px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 14px}
+.gloss div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line);padding:3px 0;font-size:16px}
+.gloss .w{direction:ltr;font-weight:700}
+.sum p{margin:6px 0;font-size:16px}
+.sum b{color:var(--plum)}
+
+/* text view */
+.tv{direction:ltr;text-align:left;font-family:Georgia,'Times New Roman',serif;font-size:calc(21px * var(--tz,1));line-height:1.75;color:var(--ink)}
+.tv h3{font-family:'Secular One','Assistant',Arial,sans-serif;font-size:calc(28px * var(--tz,1));margin:4px 0 12px;color:var(--plum)}
+.para{position:relative;margin:0 0 6px;padding:8px 10px 8px 44px;border-radius:10px;transition:background .3s, box-shadow .3s}
+.para.on{background:var(--mark);box-shadow:0 0 0 3px var(--markline)}
+.pnum{position:absolute;left:8px;top:10px;width:26px;height:26px;border-radius:50%;background:var(--plum);color:var(--plum-ink);font:700 15px/26px 'Assistant',Arial,sans-serif;text-align:center}
+.w{cursor:pointer;border-radius:4px}
+.w:hover{background:var(--surface2)}
+.w.sel{background:var(--mark)}
+.tip{position:absolute;z-index:50;max-width:280px;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 12px;font-size:17px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.25);direction:rtl;text-align:right}
+.tip .tw{direction:ltr;display:block;font-weight:700;margin-bottom:2px}
+.tip .tn{opacity:.85;font-size:15px}
+.aid2{direction:rtl;text-align:right;font-family:'Assistant',Arial,sans-serif;font-size:16px;margin:2px 0 14px 44px}
+.aid2 button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:3px 12px;font-size:15px;font-weight:600;margin:4px 0 0 6px}
+.aid2 .box{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:6px}
+.aid2 .box b{color:var(--plum)}
+.aid2 .words{display:flex;flex-wrap:wrap;gap:4px 14px}
+.aid2 .words span{white-space:nowrap}
+.aid2 .words bdi{font-weight:700}
+.howto-paste{direction:rtl;text-align:right;font-size:17px}
+.howto-paste ol{padding-inline-start:22px;margin:6px 0}
+.howto-paste li{margin:4px 0}
+.paste{width:100%;min-height:200px;direction:ltr;text-align:left;font:16px/1.5 Georgia,serif;padding:10px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);margin-top:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.btn2{border:none;border-radius:10px;padding:10px 18px;font-weight:700;background:var(--plum);color:var(--plum-ink)}
+.btn2.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.warn{color:var(--bad);font-weight:600;font-size:16px}
+.tv-foot{direction:rtl;text-align:right;font-family:'Assistant',Arial,sans-serif;font-size:15px;color:var(--muted);margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.tv-foot button{background:none;border:none;color:var(--muted);text-decoration:underline;padding:4px}
+
+/* practice pane */
+.home-intro{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.home-intro ol{margin:6px 0 0;padding-inline-start:22px}
+.group-h{display:flex;align-items:center;gap:10px;margin:22px 0 10px}
+.group-h .bar{width:6px;height:26px;border-radius:3px;background:var(--c)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.tile{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:right;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-inline-start:5px solid var(--c);border-radius:12px;padding:12px 14px;min-height:62px}
+.tile:hover{background:var(--surface2)}
+.status{font-size:14px;color:var(--muted);white-space:nowrap}
+.status.done{color:var(--ok);font-weight:700}
+
+.setbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:2px 0 8px}
+.link{background:none;border:none;color:var(--ink);padding:8px 2px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.counter{color:var(--muted);font-size:15px}
+.chip{display:inline-block;background:var(--c);color:#fff;border-radius:999px;padding:2px 12px;font-size:14px;font-weight:700;margin-bottom:6px}
+.intro{background:var(--surface);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:16px;padding:12px 16px;margin:10px 0}
+.intro p{margin:4px 0}
+details.book{margin:10px 0}
+details.book summary{cursor:pointer;color:var(--muted);font-weight:600}
+details.book img{width:100%;border-radius:10px;border:1px solid var(--line);margin-top:8px}
+.bank{display:flex;flex-wrap:wrap;gap:6px;direction:ltr;margin-top:8px}
+.bank span{background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:2px 10px;font-weight:600}
+
+.q{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0}
+.q.ok{border-color:var(--ok);background:var(--okbg)}
+.q.bad{border-color:var(--bad);background:var(--badbg)}
+.qhead{display:flex;gap:10px;align-items:flex-start}
+.qnum{flex:none;width:28px;height:28px;border-radius:50%;background:var(--surface2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
+.q.ok .qnum{background:var(--ok);border-color:var(--ok);color:#fff}
+.q.bad .qnum{background:var(--bad);border-color:var(--bad);color:#fff}
+.qbody{flex:1;min-width:0}
+.qtask{font-size:15px;color:var(--muted);margin-bottom:2px}
+.qtext{direction:ltr;text-align:left;font-size:20px;font-weight:600}
+.qtext b{text-decoration:underline;text-underline-offset:4px}
+.qtext.he{direction:rtl;text-align:right}
+.ans{margin-top:10px;width:100%;direction:ltr;text-align:left;font-size:19px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+textarea.ans{min-height:84px;resize:vertical;line-height:1.5}
+.ans:disabled{opacity:1;color:var(--ink);background:transparent;border-style:dashed}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;direction:ltr}
+.opts.he{direction:rtl}
+.opt{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 14px;font-size:18px}
+.opt.sel{border-color:var(--c);background:var(--surface2);font-weight:700;box-shadow:inset 0 0 0 1px var(--c)}
+.opt:disabled{cursor:default}
+.orow{display:flex;align-items:center;gap:10px;margin-top:8px;direction:ltr;text-align:left}
+.orow select{border:2px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--surface);color:var(--ink);font-weight:700;font-size:18px}
+.orow span{font-size:18px}
+.mark{margin-top:8px;font-weight:700;font-size:16px}
+.q.ok .mark{color:var(--ok)}
+.q.bad .mark{color:var(--bad)}
+.hint{margin-top:6px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:17px}
+.hint-l{font-weight:700;color:var(--bad)}
+.hint .en{white-space:nowrap}
+.showme{margin-top:6px;border:2px solid var(--markline);background:transparent;color:var(--ink);border-radius:999px;padding:3px 12px;font-size:15px;font-weight:700}
+.reveal{margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}
+.reveal .right{direction:ltr;text-align:left;font-weight:700;color:var(--ok);font-size:19px}
+.reveal .why{margin-top:4px}
+.checkbar{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.checkbar .msg{flex:1;min-width:200px}
+.btn{border:none;border-radius:12px;padding:12px 22px;font-weight:700;font-size:18px;background:var(--c);color:#fff}
+.btn:disabled{background:var(--line);color:var(--muted);cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.navrow{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+.cl{margin:8px 0 0;padding:0;list-style:none}
+.cl li{margin:3px 0}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .chip, :root:not([data-theme="light"]) .btn:not(:disabled):not(.ghost){color:#17131B} }
+:root[data-theme="dark"] .chip, :root[data-theme="dark"] .btn:not(:disabled):not(.ghost){color:#17131B}
+@media (max-width:520px){ body{font-size:17px} .qtext{font-size:19px} }
+</style>
+</head>
+<body data-tab="read">
+<header class="top">
+  <h1><bdi dir="ltr">Who is Moshik Roth?</bdi> – דף לימוד</h1>
+  <p>קטע הקריאה מהספר (עמ׳ 22–23) והשאלות עליו, עם בדיקה.</p>
+</header>
+<nav class="tabs" role="tablist">
+  <button class="tab" role="tab" data-tab="read" aria-selected="true">📖 הקטע</button>
+  <button class="tab" role="tab" data-tab="practice" aria-selected="false">✏️ תרגול ושאלות</button>
+</nav>
+<div class="layout">
+  <section class="pane-read" aria-label="קטע הקריאה">
+    <div class="readbox">
+      <div class="readbar">
+        <div class="seg" role="group" aria-label="חלק">
+          <button data-part="1" aria-pressed="true">Part One</button>
+          <button data-part="2" aria-pressed="false">Part Two</button>
+        </div>
+        
+        <div class="zoom"><span>גודל</span><button id="zout" aria-label="הקטנה">−</button><button id="zin" aria-label="הגדלה">+</button></div>
+      </div>
+      <div id="textview"></div>
+      
+    </div>
+  </section>
+  <main class="pane-practice" id="app" aria-label="תרגול"></main>
+</div>
+<script>
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function rich(s){ // Hebrew text with `english` and <b>
+  const iso=x=>'<bdi class="en" dir="ltr">'+x+'</bdi>';
+  return s.split(/(`[^`]*`)/).map(p=>p.startsWith("`")?iso(esc(p.slice(1,-1))):
+    p.split(/(<[^>]+>)/).map(q=>q.startsWith("<")?q:q.replace(/[A-Za-z0-9][A-Za-z0-9'’]*(?:[ \/-]+[A-Za-z0-9][A-Za-z0-9'’]*)*/g,m=>iso(m))).join("")).join("");
+}
+
+function norm(s){
+  s=" "+s.toLowerCase().replace(/[’‘`´]/g,"'").replace(/[.,!?;:"“”()]/g," ")+" ";
+  s=s.replace(/\bcan't\b/g,"can not").replace(/\bwon't\b/g,"will not").replace(/n't\b/g," not")
+     .replace(/\bi'm\b/g,"i am").replace(/'re\b/g," are")
+     .replace(/\b(it|he|she|that|what|where|who|there)'s\b/g,"$1 is");
+  return s.replace(/\s+/g," ").trim();
+}
+
+/* ---------------- smart hints ---------------- */
+const IRR={went:"go",saw:"see",ate:"eat",bought:"buy",took:"take",found:"find",flew:"fly",lost:"lose",gave:"give",came:"come",left:"leave",forgot:"forget",ran:"run",met:"meet",caught:"catch",had:"have",made:"make",said:"say",got:"get",wrote:"write",drank:"drink",fell:"fall",heard:"hear",knew:"know",sat:"sit",slept:"sleep",swam:"swim",told:"tell",thought:"think",rang:"ring",did:"do"};
+const BE=["am","is","are","was","were"], AUX=["do","does","did"], WH=["what","where","when","why","who","how","which"];
+const BASE_PAST_IRR=Object.fromEntries(Object.entries(IRR).map(([k,v])=>[v,k]));
+function stem(w){ // rough base of a verb form
+  if(IRR[w]) return IRR[w];
+  if(/ies$/.test(w)||/ied$/.test(w)) return w.slice(0,-3)+"y";
+  if(/(ch|sh|x|ss|o)es$/.test(w)) return w.slice(0,-2);
+  if(/ed$/.test(w)){const b=w.slice(0,-2); if(/(.)\1$/.test(b)) return b.slice(0,-1); return b;}
+  if(/s$/.test(w)&&!/ss$/.test(w)) return w.slice(0,-1);
+  return w;
+}
+function align(a,b){ // edit-distance alignment of token arrays → [[got,want],...]
+  const n=a.length,m=b.length,D=[];
+  for(let i=0;i<=n;i++){D[i]=[];for(let j=0;j<=m;j++)D[i][j]=i===0?j:j===0?i:0}
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++)D[i][j]=Math.min(D[i-1][j]+1,D[i][j-1]+1,D[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  const out=[];let i=n,j=m;
+  while(i>0||j>0){
+    if(i>0&&j>0&&D[i][j]===D[i-1][j-1]+(a[i-1]===b[j-1]?0:1)){if(a[i-1]!==b[j-1])out.unshift([a[i-1],b[j-1]]);i--;j--;}
+    else if(i>0&&D[i][j]===D[i-1][j]+1){out.unshift([a[i-1],null]);i--;}
+    else{out.unshift([null,b[j-1]]);j--;}
+  }
+  return {diff:out,dist:D[n][m]};
+}
+function sorted(x){return [...x].sort().join(" ")}
+function diagnose(q,v,topic){
+  const tense=topic.tense;
+  if(q.t==="mc"){
+    if(tense==="read") return "חזרי לקטע ומצאי את המשפט שמדבר בדיוק על זה. בדקי כל מילה בשאלה מול הטקסט.";
+    const tw=["right now","at the moment","every","usually","always","often","never","on sundays","on fridays","look","listen","shh","now","today","yesterday at","at 10 o’clock last night","at 9 o’clock last night","last night","last summer","last","ago","at that time","while","yesterday"];
+    const low=q.q.toLowerCase(); const hit=tw.find(w=>low.includes(w));
+    if(/know|understand|like|love|want/.test(low)&&q.o.some(o=>/ing/.test(o))&&!hit) return "שימי לב לפועל: פעלים של מחשבה ורגש (`know`, `like`, `want`) כמעט לא באים עם ing.";
+    if(hit) return `שימי לב למילת הזמן \`${q.q.match(new RegExp(hit.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"i"))[0]}\` – לאיזה זמן היא שייכת? ואחר כך בדקי מי הנושא.`;
+    return "מצאי את מילת הזמן במשפט, ואז בדקי מי הנושא (יחיד או רבים).";
+  }
+  if(q.t==="open") return "התשובה עוד לא מדויקת. מצאי בקטע את המשפט שעונה על השאלה, וכתבי משפט מלא באותו זמן כמו השאלה.";
+  const got=norm(v).split(" ");
+  let cands=q.a.map(norm);
+  if(q.t==="fill") q.a.forEach(a=>cands.push(norm(q.q.replace(/___\s*\([^)]*\)/,a))));
+  let best=null;
+  cands.forEach(c=>{const r=align(got,c.split(" "));if(!best||r.dist<best.dist)best={...r,want:c.split(" ")}});
+  const want=best.want, d=best.diff, hints=[];
+  const has=(arr,w)=>arr.includes(w);
+  const add=h=>{if(!hints.includes(h))hints.push(h)};
+  if(WH.includes(got[0])&&WH.includes(want[0])&&(got[0]!==want[0]||(want[1]==="often")!==(got[1]==="often")))
+    add("מילת השאלה לא מתאימה למילים המודגשות: מקום ← `Where`, זמן ← `When`, דבר ← `What`, סיבה ← `Why`, כמה פעמים ← `How often`.");
+  // word order
+  if(sorted(got)===sorted(want)) add("כל המילים נכונות – רק הסדר לא. בשאלה: (מילת שאלה) + פועל עזר + נושא + פועל.");
+  for(const [g,w] of d){
+    if(g&&w){
+      if(BE.includes(g)&&BE.includes(w)){
+        if(["was","were"].includes(g)&&["was","were"].includes(w)) add("`was` או `were`? בדקי מי הנושא:<br>`I / he / she / it` ← `was`<br>`we / you / they` ← `were`");
+        else if(["am","is","are"].includes(g)&&["am","is","are"].includes(w)) add("`am / is / are` – בדקי מי הנושא:<br>`I` ← `am`<br>`he / she / it` ← `is`<br>`we / you / they` ← `are`");
+        else add("בדקי את הזמן: הווה (`am / is / are`) או עבר (`was / were`)? חפשי את מילת הזמן.");
+        continue;
+      }
+      if(AUX.includes(g)&&AUX.includes(w)){
+        if((g==="do"&&w==="does")||(g==="does"&&w==="do")) add("`do` או `does`? בדקי מי הנושא:<br>`he / she / it` ← `does`<br>`I / you / we / they` ← `do`");
+        else add("בדקי את הזמן: הווה (`do / does`) או עבר (`did`)? חפשי את מילת הזמן.");
+        continue;
+      }
+      if(AUX.includes(g)&&BE.includes(w)){add("יש במשפט פועל be (is / are / was / were) – לכן לא משתמשים ב-do / does / did.");continue;}
+      if(BE.includes(g)&&AUX.includes(w)){add("כאן אין is / are במשפט המקורי – צריך `do / does / did`.");continue;}
+      if(WH.includes(g)&&WH.includes(w)){add("מילת השאלה לא מתאימה למילים המודגשות: מקום ← `Where`, זמן ← `When`, דבר ← `What`, סיבה ← `Why`, כמה פעמים ← `How often`.");continue;}
+      if((g==="we"&&w==="you")||(g==="i"&&w==="you")||(g==="my"&&w==="your")||(g==="our"&&w==="your")) {add("כשהמשפט מדבר על `I / we`, בשאלה פונים לאדם השני: `you` (ו-`my` ← `your`).");continue;}
+      if(w.endsWith("ing")&&g.endsWith("ing")){add("כמעט! בדקי את האיות של ing: פועל שנגמר ב-e מאבד אותו (`make` ← making), פועל קצר מכפיל אות (`sit` ← sitting), ו-ie הופך ל-y (`die` ← dying).");continue;}
+      if(w.endsWith("ing")&&!g.endsWith("ing")){add("בזמן מתמשך הפועל מקבל ing.");continue;}
+      if(g.endsWith("ing")&&!w.endsWith("ing")){add("כאן לא צריך ing – זה לא זמן מתמשך. בדקי את מילת הזמן.");continue;}
+      if(g+"s"===w&&!w.endsWith("ss")){add("חסר s בסוף: זה רבים כמו במשפט המקורי, או נושא `he / she / it`?");continue;}
+      if(g==="has"&&w==="have"){add("`has` הוא הצורה של `have` עם he / she / it. אחרי `does / doesn't` חוזרים ל-`have`.");continue;}
+      if(g==="have"&&w==="has"){add("עם `he / she / it` אומרים `has`.");continue;}
+      if(IRR[w]&&/ed$/.test(g)){add("`"+IRR[w]+"` הוא פועל מיוחד – הוא לא מקבל ed. צורת העבר שלו שונה לגמרי (בדקי ברשימת הפעלים המיוחדים).");continue;}
+      if(IRR[g]&&IRR[g]===w || (/ed$/.test(g)&&stem(g)===w)){
+        if(got.some(x=>["did","not"].includes(x))) add("אחרי `did / didn't` הפועל חוזר לבסיס – בלי ed ובלי צורת עבר.");
+        else add("הפועל כאן צריך להיות בצורת הבסיס (בלי ed ובלי צורת עבר) – מילת העזר כבר מראה את הזמן.");
+        continue;
+      }
+      if(IRR[w]&&IRR[w]===g || (/ed$/.test(w)&&stem(w)===g)){
+        add(IRR[w]?"זה עבר, ו-`"+g+"` הוא פועל מיוחד: צורת העבר שלו לא מקבלת ed.":"זה עבר – הפועל צריך ed.");continue;
+      }
+      if(IRR[g]===undefined&&stem(g)===stem(w)&&g!==w){
+        if(stem(g)===w){ // got has s/es, want base
+          if(got.some(x=>["does","did","not"].includes(x))) add("אחרי `does / doesn't / did / didn't` הפועל חוזר לבסיס – בלי s.");
+          else add("כאן לא מוסיפים s: הנושא הוא `I / you / we / they` (או רבים).");
+        }else if(stem(w)===g){
+          add("חסר s / es / ies: הנושא הוא `he / she / it` (אדם או דבר אחד).");
+        }else{
+          if(/i(es|ed)$/.test(w)) add("הכיוון נכון – בדקי את האיות: עיצור + y ← מורידים y ומוסיפים ies / ied (`fly` ← flies, `carry` ← carried).");
+          else if(/(.)\1ed$/.test(w)) add("הכיוון נכון – בדקי את האיות: בפעלים קצרים מכפילים את האות האחרונה, למשל `plan` ← planned, `sit` ← sitting.");
+          else if(/es$/.test(w)) add("הכיוון נכון – בדקי את האיות: פועל שנגמר ב-`ch / sh / s / x / o` מקבל es (`do` ← does, `wash` ← washes).");
+          else if(/ys$|yed$/.test(w)) add("הכיוון נכון – בדקי את האיות: תנועה + y ← רק s / ed (`stay` ← stays, stayed).");
+          else add("הכיוון נכון – בדקי את האיות של הפועל.");
+        }
+        continue;
+      }
+      if(IRR[g]&&!IRR[w]&&BASE_PAST_IRR[w]!==g){add("בדקי את הפועל: אחרי `did / didn't` – בסיס.");continue;}
+    }else if(g&&!w){
+      if(AUX.includes(g)&&want.some(x=>BE.includes(x))) add("יש במשפט is / are / was / were – לכן לא משתמשים ב-do / does / did.");
+      else if(AUX.includes(g)) add("יש כאן מילת עזר מיותרת (do / does / did).");
+      else if(BE.includes(g)&&want.some(x=>AUX.includes(x))) add("כאן אין is / are במשפט המקורי – צריך `do / does / did`.");
+    }else if(!g&&w){
+      if(AUX.includes(w)) add("חסר פועל עזר: בשאלה בזמן פשוט צריך `do / does / did` לפני הנושא.");
+      else if(BE.includes(w)) add("חסר פועל עזר: `am / is / are / was / were`.");
+      else if(w==="not") add("חסרה המילה not – זה צריך להיות משפט שלילה.");
+    }
+  }
+  if(!hints.length){
+    if(best.dist<=1) add("כמעט! יש הבדל קטן של מילה אחת – בדקי איות ורבים/יחיד, ושהעתקת את שאר המשפט נכון.");
+    else add("השוואי לכלל שבהסבר למעלה: מה מילת הזמן? מי הנושא? איזו מילת עזר צריך?");
+  }
+  return hints.slice(0,2).join("<br>");
+}
+
+
+
+/* ---------------- content ---------------- */
+const DICT={
+ typical:"טיפוסי, רגיל",ask:"לשאול",most:"רוב / הכי",people:"אנשים",chefs:"שפים",chef:"שף",answer:"תשובה",easy:"קל",correct:"נכון",job:"עבודה, תפקיד",much:"הרבה",than:"מאשר",just:"רק",preparing:"מכין",meals:"ארוחות",meal:"ארוחה",feeding:"מאכיל",school:"בית ספר",years:"שנים",day:"יום",lot:"הרבה (a lot of)",hard:"קשה",work:"עבודה / לעבוד",plans:"מתכנן",menu:"תפריט",makes:"עושה (makes sure = מוודא)",sure:"בטוח (make sure = לוודא)",enough:"מספיק",salt:"מלח",pepper:"פלפל",oil:"שמן",lemon:"לימון",kitchen:"מטבח",goes:"הולך",market:"שוק",buy:"לקנות",vegetables:"ירקות",fish:"דג, דגים",meat:"בשר",needs:"צריך",other:"אחר, אחרים",cooks:"טבחים",arrive:"מגיעים",oversees:"מפקח על",prepares:"מכין",main:"עיקרי",dishes:"מנות",also:"גם",welcome:"לקבל בברכה",customers:"לקוחות",shake:"לנער (shake hands = ללחוץ ידיים)",hands:"ידיים",enjoy:"ליהנות",themselves:"את עצמם",famous:"מפורסם",warm:"חם",smile:"חיוך",big:"גדול",hugs:"חיבוקים",made:"עשה, גרם (make)",nation:"אומה, מדינה",loved:"אהוב",behind:"מאחורי",those:"האלה",glasses:"משקפיים",lovely:"מקסים, נחמד",began:"התחיל (begin)",cooking:"בישול",only:"רק / היחיד",seven:"שבע",old:"ישן / בגיל",finishing:"סיום, לסיים",army:"צבא",followed:"הלך בעקבות (follow)",dream:"חלום",went:"הלך, נסע (go)",worked:"עבד",many:"הרבה",different:"שונים",restaurants:"מסעדות",restaurant:"מסעדה",taught:"לימד (teach)",himself:"את עצמו",cook:"לבשל",opened:"פתח",new:"חדש",received:"קיבל",receive:"לקבל",stars:"כוכבים",star:"כוכב",highest:"הגבוה ביותר",award:"פרס",get:"לקבל",first:"הראשון",became:"נהיה (become)",judge:"שופט",shows:"תוכניות",fell:"נפל (fell in love = התאהבו)",love:"אהבה / לאהוב",according:"לפי (according to)",ingredients:"מרכיבים",ingredient:"מרכיב",amazing:"מדהים",says:"אומר",favorite:"אהוב, מועדף",special:"מיוחד",because:"בגלל, כי",coronavirus:"קורונה",closed:"סגר",doors:"דלתות",came:"בא, חזר (come)",back:"בחזרה",certain:"בטוח",going:"הולך (going to = עומד ל)",happen:"לקרות",history:"היסטוריה",connected:"מחובר, קשור",guide:"מדריך",called:"נקרא, קרא ל",oldest:"הוותיק ביותר",european:"אירופאי",writers:"כותבים",give:"לתת",food:"אוכל",means:"פירושו",very:"מאוד",good:"טוב",excellent:"מצוין",receives:"מקבל",three:"שלושה",amaze:"להדהים",world:"עולם",follow:"ללכת אחרי, לפעול לפי",visit:"מבקרים",europe:"אירופה",holland:"הולנד",israel:"ישראל",israeli:"ישראלי",plan:"לתכנן",make:"לעשות (make sure = לוודא)",need:"צריך",oversee:"לפקח על",prepare:"להכין",prepared:"הכין",feed:"להאכיל",begin:"להתחיל",teach:"ללמד",become:"להיות, להיעשות",fall:"ליפול",come:"לבוא",go:"ללכת",cooked:"בישל",dish:"מנה",customer:"לקוח",hug:"חיבוק",door:"דלת",writer:"כותב",dreams:"חלומות",guides:"מדריכים",arrives:"מגיע",enjoys:"נהנה",welcomes:"מקבל בברכה",shakes:"לוחץ (ידיים)",follows:"עוקב, פועל לפי",visits:"מבקר",return:"לחזור",returned:"חזר"
+};
+const PHR=[["makes sure","מוודא, דואג ש"],["make sure","לוודא, לדאוג ש"],["shake their hands","לוחצים להם ידיים"],["fell in love","התאהבו"],["according to","לפי"],["taught himself","לימד את עצמו"],["closed the doors","סגר את הדלתות"],["came back","חזר"],["main dishes","מנות עיקריות"],["cooking school","בית ספר לבישול"],["enjoy themselves","נהנים"],["followed his dream","הלך אחרי החלום שלו"],["most loved","האהובים ביותר"],["connected to","קשור ל"],["all over the world","בכל העולם"],["a lot of","הרבה"],["a lot more","הרבה יותר"],["going to","עומד ל"]];
+const HELP={
+ 1:{q:"לפי הפסקה, האם להיות שף זה קל? מצאי לפחות שלושה דברים ששף עושה ביום רגיל.",w:[["typical","טיפוסי"],["plans","מתכנן"],["make sure","לוודא"],["market","שוק"],["oversees","מפקח על"],["main dishes","מנות עיקריות"],["customers","לקוחות"]],e:"הפסקה מתחילה בשאלה מה שף עושה. רוב האנשים חושבים שהוא רק מבשל, אבל הכותב אומר שזה הרבה יותר מזה. אחר כך יש רשימה של מה ששף עושה מהבוקר: לפני שהטבחים מגיעים, כשהם מגיעים, ומה שהרבה שפים עושים עם הלקוחות. שימי לב גם למה שכתוב על בית ספר לבישול – זה יהיה חשוב בהמשך!"},
+ 2:{q:"למה אנשים אוהבים את מושיק? ומה המשפט האחרון בפסקה רומז לנו?",w:[["warm smile","חיוך חם"],["hugs","חיבוקים"],["nation","מדינה, אומה"],["typical","טיפוסי"],["behind","מאחורי"]],e:"הפסקה מציגה את מושיק ומסבירה למה הוא כל כך אהוב. אחר כך מגיע ה\"אבל\": הוא לא שף טיפוסי, ויש בו יותר ממה שרואים מבחוץ. כל שאר הקטע מסביר במה הוא שונה."},
+ 3:{q:"מה מושיק עשה לפני שנעשה שף מפורסם? איך הוא למד לבשל – ובמה זה שונה ממה שכתוב בפסקה 1?",w:[["began","התחיל"],["army","צבא"],["followed his dream","הלך אחרי החלום"],["taught himself","לימד את עצמו"]],e:"הפסקה מספרת את ההתחלה של מושיק: באיזה גיל התחיל לבשל, מה עשה אחרי בית הספר והצבא, ולאן נסע לעבוד. המשפט האחרון חשוב מאוד – השוו אותו למה שכתוב בפסקה 1 על רוב השפים."},
+ 4:{q:"מה קרה בכל אחת משתי השנים שמופיעות בפסקה? מה מיוחד במושיק לעומת שפים ישראלים אחרים?",w:[["received","קיבל"],["award","פרס"],["the highest","הגבוה ביותר"],["the first","הראשון"],["the only","היחיד"],["judge","שופט"],["fell in love","התאהבו"]],e:"יש בפסקה שתי שנים, ובכל אחת קרה משהו אחר – אל תתבלבלי ביניהן. מופיעות גם שתי מילים שמראות כמה מושיק מיוחד: \"the first\" ו-\"the only\". בדקי על מה כל אחת מהן מדברת."},
+ 5:{q:"מה, לדברי מושיק, הופך את האוכל שלו למיוחד? מה קרה ב-2020, ולמה? מה החלום שלו?",w:[["according to","לפי"],["ingredients","מרכיבים"],["favorite","אהוב"],["closed","סגר"],["came back","חזר"],["dream","חלום"],["certain","בטוח"]],e:"בתחילת הפסקה יש ציטוט של מושיק – הוא אומר שלא רק המרכיבים עושים ארוחה מדהימה, ומגלה מה המרכיב האהוב עליו (מצאי אותו!). אחר כך מוסבר מה קרה בשנת 2020 ומה הסיבה. בסוף – החלום שלו, ועד כמה הוא בטוח בו."},
+ t2:{q:"מה זה כוכב מישלן? ממתי נותנים כוכבים? מה ההבדל בין כוכב אחד, שניים ושלושה?",w:[["award","פרס"],["connected to","קשור ל"],["guide","מדריך"],["the oldest","הוותיק ביותר"],["excellent","מצוין"],["amaze","להדהים"],["follow","לפעול לפי"]],e:"החלק מסביר מאיפה מגיעים כוכבי מישלן: ממדריך מסעדות ותיק ומפורסם. יש בו שנה אחת חשובה, ושלושה תיאורים בתוך מירכאות – אחד לכל מספר כוכבים. בסוף כתוב מי משתמש במדריך."}
+};
+
+const C={book:"var(--plum)",more:"var(--teal)",gram:"var(--gold)"};
+const GROUPS=[
+ {title:"השאלות מהספר (עמ׳ 23)",c:C.book,ids:["b1","b2"]},
+ {title:"עוד שאלות על הקטע",c:C.more,ids:["tf","mc","voc"]},
+ {title:"אוצר מילים (עמ׳ 24)",c:C.more,ids:["col","wb"]},
+ {title:"דקדוק מתוך הקטע – רמת מבחן",c:C.gram,ids:["gps","gpst","gq"]},
+ {title:"כתיבה",c:C.book,ids:["wr"]}
+];
+const P1="פסקה ",T2="חלק שני (The Michelin Guide)";
+const SETS={
+ b1:{title:"חלק ראשון – שאלות 1–6",c:C.book,book:true,
+  intro:"אלה השאלות מהספר על Part One. עני באנגלית. לא חייבים משפט מלא – העיקר שהתשובה נכונה.",
+  qs:[
+   {t:"open",q:"1. Is it easy to be a chef? Copy the words that helped you answer.",kw:[["no","not"],["not so easy","hard work","much more than"]],para:1,
+    model:"No. “The correct answer is not so easy.” / “A typical day for a chef is a lot of hard work.”",why:"בפסקה 1 כתוב שהתשובה <b>לא כל כך פשוטה</b> ושיום רגיל של שף הוא <b>הרבה עבודה קשה</b>. כשמבקשים Copy the words – מעתיקים את המילים מהטקסט."},
+   {t:"open",q:"2. Give two examples of what a chef does during a typical day.",need:2,kw:[["plan","menu"],["salt","pepper","oil","lemon","make sure","makes sure"],["market","buy"],["oversee"],["main dish","prepare"],["welcome","customer","shake"]],para:1,
+    model:"He plans the menu for the day. He goes to the market to buy vegetables, fish and meat.",why:"בפסקה 1 יש רשימה של מה ששף עושה: מתכנן תפריט, דואג למלח, פלפל, שמן ולימון, קונה בשוק, מפקח על הטבחים, מכין את המנות העיקריות ומקבל את הלקוחות. כל שניים מהם נכונים."},
+   {t:"open",q:"3. Complete the sentence: Moshik is one of the nation’s favorite chefs because of his …",need:2,kw:[["smile"],["hug"]],para:2,
+    model:"… warm smile and big hugs.",why:"בפסקה 2: החיוך החם והחיבוקים הגדולים הפכו אותו לאחד השפים האהובים. שימי לב: <b>nation’s most loved</b> בטקסט = <b>nation’s favorite</b> בשאלה."},
+   {t:"open",q:"4. At what age did Moshik begin cooking?",kw:[["seven","7"]],para:3,
+    model:"He began cooking when he was seven (years old).",why:"פסקה 3, בתחילתה. <b>began</b> הוא העבר של <b>begin</b>."},
+   {t:"open",q:"5. In what year did Moshik’s restaurant receive Michelin stars?",kw:[["2012"]],para:4,
+    model:"In 2012.",why:"פסקה 4: המסעדה נפתחה ב-2012 וקיבלה שני כוכבי מישלן. זהירות: 2013 היא שנה אחרת – אז הוא נהיה שופט."},
+   {t:"open",q:"6. When did Moshik return to Israel?",kw:[["2020"]],para:5,
+    model:"In 2020 (because of the coronavirus).",why:"פסקה 5. בשאלה כתוב <b>return</b>, ובטקסט <b>came back</b> – זה אותו דבר."}
+  ]},
+ b2:{title:"חלק שני ופעילות C",c:C.book,book:true,
+  intro:"שאלות 7–8 מהספר על Part Two, ואחריהן הפעילויות מתרגיל C.",
+  qs:[
+   {t:"open",q:"7. What is The Michelin Guide?",kw:[["guide"],["restaurant"]],para:"t2",
+    model:"It is a famous guide to restaurants – the oldest and most famous European restaurant guide.",why:"בחלק השני: מדריך מישלן הוא <b>מדריך מפורסם למסעדות</b>, הוותיק והמפורסם ביותר באירופה."},
+   {t:"open",q:"8. Why do people go to restaurants that have Michelin stars? Give two reasons.",need:2,kw:[["very good"],["excellent"],["amaz"],["follow","guide"],["highest","award"]],para:"t2",
+    model:"The cooking is excellent and the food will amaze them. People all over the world follow the Michelin Guide.",why:"בחלק השני: כוכב אחד = מסעדה טובה מאוד, שניים = בישול מצוין, שלושה = האוכל ידהים אותך. בנוסף, אנשים מכל העולם משתמשים במדריך כשהם מבקרים באירופה."},
+   {t:"order",task:"C1. מספרי את המשפטים לפי הסדר שבו הם קרו (1 = ראשון):",items:["a. Moshik opened his first restaurant.","b. He came back to Israel.","c. He became a judge on a cooking show.","d. He went to Holland."],c:[2,4,3,1],para:3,
+    model:"1 – d (Holland) · 2 – a (restaurant, 2012) · 3 – c (judge, 2013) · 4 – b (back to Israel, 2020)",why:"סדרי לפי המספרים בטקסט: הולנד (פסקה 3, לפני כל השנים), 2012 מסעדה, 2013 שופט, 2020 חזרה לישראל."},
+   {t:"open",q:"C2. Name two ways Moshik Roth is not a typical chef.",need:2,kw:[["taught himself","himself","did not go","cooking school"],["love"],["seven","7"],["first"],["judge","show","tv"]],para:3,
+    model:"Most chefs go to cooking school, but Moshik taught himself how to cook. Also, he says his favorite ingredient is love.",why:"שף טיפוסי הולך לבית ספר לבישול (פסקה 1), אבל מושיק <b>לימד את עצמו</b> (פסקה 3). עוד דברים מיוחדים: התחיל לבשל בגיל 7, הישראלי הראשון עם כוכב מישלן, שופט בטלוויזיה, והמרכיב האהוב עליו הוא <b>אהבה</b>."}
+  ]},
+ tf:{title:"נכון או לא נכון",c:C.more,
+  intro:"שאלות שלי על הקטע. במבחנים אוהבים להחליף מילה אחת במשפט – קראי כל מילה!",task:"True or False?",
+  qs:[
+   {t:"mc",q:"Moshik went to cooking school for many years.",o:["True","False"],c:1,para:3,why:"בפסקה 3: הוא <b>לימד את עצמו</b> לבשל. מי שהולכים לבית ספר לבישול הם <b>רוב השפים</b> (פסקה 1)."},
+   {t:"mc",q:"Moshik started to cook when he was a child.",o:["True","False"],c:0,para:3,why:"הוא התחיל לבשל בגיל 7 – כשהיה ילד. started = began."},
+   {t:"mc",q:"Moshik worked in only one restaurant in Holland.",o:["True","False"],c:1,para:3,why:"בטקסט: he worked in <b>many different restaurants</b> – בהרבה מסעדות, לא באחת."},
+   {t:"mc",q:"Moshik is the only Israeli chef with two Michelin stars.",o:["True","False"],c:0,para:4,why:"פסקה 4: הוא הישראלי הראשון שקיבל כוכב, <b>והשף הישראלי היחיד</b> שקיבל שניים."},
+   {t:"mc",q:"According to Moshik, good ingredients are the only thing that makes a meal amazing.",o:["True","False"],c:1,para:5,why:"פסקה 5: לדבריו, זה <b>לא רק</b> המרכיבים. המרכיב האהוב עליו הוא <b>אהבה</b>."},
+   {t:"mc",q:"The writers of The Michelin Guide began to give stars in 2012.",o:["True","False"],c:1,para:"t2",why:"בחלק השני: הם התחילו לתת כוכבים ב-<b>1936</b>. 2012 היא השנה שבה המסעדה של מושיק קיבלה כוכבים."},
+   {t:"mc",q:"Three Michelin stars are the most a restaurant can get.",o:["True","False"],c:0,para:"t2",why:"בחלק השני: three stars, <b>the most it can get</b> – הכי הרבה שאפשר לקבל."}
+  ]},
+ mc:{title:"שאלות בחירה על הקטע",c:C.more,task:"בחרי את התשובה הנכונה:",
+  intro:"שאלות שלי – כמו שאלות אמריקאיות במבחן.",
+  qs:[
+   {t:"mc",q:"What does a chef do when the other cooks arrive?",o:["He goes to the market.","He oversees their work.","He plans the menu."],c:1,para:1,why:"בפסקה 1: When the other cooks arrive, he <b>oversees</b> their work – מפקח על העבודה שלהם. את שאר הדברים הוא עושה לפני שהם מגיעים."},
+   {t:"mc",q:"What did Moshik do after school and the army?",o:["He opened a restaurant in Israel.","He became a judge.","He went to Holland and followed his dream."],c:2,para:3,why:"פסקה 3: אחרי בית הספר והצבא הוא הלך אחרי החלום שלו ונסע להולנד."},
+   {t:"mc",q:"Why did Moshik close his restaurant?",o:["Because of the coronavirus.","Because people didn’t like his food.","Because he wanted to be a judge."],c:0,para:5,why:"פסקה 5: <b>Because of the coronavirus</b> in 2020."},
+   {t:"mc",q:"What is Moshik’s dream?",o:["To open a restaurant in Holland.","To be the number 1 chef in the world.","To get one Michelin star."],c:1,para:5,why:"פסקה 5, בסוף: החלום שלו הוא להיות השף מספר 1 בעולם, והוא <b>בטוח</b> (certain) שזה יקרה."},
+   {t:"mc",q:"What does ONE Michelin star mean?",o:["“a very good restaurant”","“excellent cooking”","“the food will amaze you”"],c:0,para:"t2",why:"כוכב אחד = מסעדה טובה מאוד. שניים = בישול מצוין. שלושה = האוכל ידהים אותך."},
+   {t:"mc",q:"Who uses The Michelin Guide?",o:["Only chefs in Israel.","People all over the world, when they visit Europe.","Only the writers of the guide."],c:1,para:"t2",why:"המשפט האחרון בחלק השני: People all over the world follow this guide when they visit Europe."}
+  ]},
+ voc:{title:"מילים מהקטע – מה הפירוש?",c:C.more,task:"מה פירוש המילה המודגשת?",
+  intro:"מילים חשובות מהקטע. נסי קודם בלי לפתוח את רשימת המילים.",
+  qs:[
+   {t:"mc",q:"Pizza is a <b>typical</b> Italian food.",o:["טיפוסי","יקר","חדש","מוזר"],c:0,he:1,why:"typical = טיפוסי, רגיל. בקטע: Moshik is not a typical chef – הוא לא שף רגיל."},
+   {t:"mc",q:"The teacher <b>oversees</b> the students during the test.",o:["מלמד","מפקח על","מצייר","מחכה ל"],c:1,he:1,why:"oversee = לפקח על. בספר יש לה הערה למטה: מפקח."},
+   {t:"mc",q:"The shop is full of <b>customers</b> on Friday.",o:["עובדים","ירקות","לקוחות","שולחנות"],c:2,he:1,why:"customers = לקוחות – האנשים שקונים או אוכלים במסעדה."},
+   {t:"mc",q:"She got an <b>award</b> for her great work.",o:["פרס","עבודה","תפקיד","מכתב"],c:0,he:1,why:"award = פרס. כוכב מישלן הוא the highest award – הפרס הגבוה ביותר."},
+   {t:"mc",q:"Flour, eggs and sugar are the <b>ingredients</b> of the cake.",o:["כלים","מרכיבים","טעמים","צבעים"],c:1,he:1,why:"ingredients = מרכיבים. בספר יש לה הערה למטה."},
+   {t:"mc",q:"I’m <b>certain</b> that I locked the door.",o:["בטוח","עצוב","מופתע","עייף"],c:0,he:1,why:"certain = בטוח. בסוף הקטע: He’s certain that it’s going to happen."},
+   {t:"mc",q:"<b>According to</b> the guide, this restaurant is excellent.",o:["בגלל","אחרי","לפי","בלי"],c:2,he:1,why:"according to = לפי. According to Moshik = לפי מושיק."},
+   {t:"mc",q:"The view from the mountain will <b>amaze</b> you.",o:["להפחיד","להדהים","לשעמם","לעייף"],c:1,he:1,why:"amaze = להדהים. amazing = מדהים."}
+  ]},
+ col:{title:"מה מתחבר? (Words 2, תרגיל A)",c:C.more,task:"בחרי בדיוק שתי אפשרויות שמתאימות למילה הכחולה:",
+  intro:"כמו תרגיל A בעמ׳ 24: לכל מילה בוחרים שתי אפשרויות שיכולות לבוא אחריה.",
+  qs:[
+   {t:"pick2",q:"lovely",o:["water","day","student"],c:[1,2],why:"lovely day (יום נהדר), lovely student (תלמיד מקסים). lovely water לא נאמר."},
+   {t:"pick2",q:"follow",o:["your dream","a schedule","hair"],c:[0,1],why:"follow your dream (ללכת אחרי החלום), follow a schedule (לפעול לפי לוח זמנים). בקטע: he followed his dream."},
+   {t:"pick2",q:"open",o:["a door","the weather","a book"],c:[0,2],why:"open a door, open a book. את מזג האוויר לא פותחים 🙂"},
+   {t:"pick2",q:"welcome",o:["home","to school","money"],c:[0,1],why:"Welcome home! Welcome to school! – ברוך הבא."},
+   {t:"pick2",q:"amaze",o:["a teacher","a bridge","a friend"],c:[0,2],why:"להדהים אפשר רק מישהו שמרגיש: מורה או חבר, לא גשר."},
+   {t:"pick2",q:"feed",o:["a table","a child","a pet"],c:[1,2],why:"feed = להאכיל: ילד או חיית מחמד, לא שולחן."},
+   {t:"pick2",q:"serve",o:["a meal","coffee","a computer"],c:[0,1],why:"serve = להגיש: ארוחה או קפה."},
+   {t:"pick2",q:"shake hands",o:["with a friend","with a chair","with a chef"],c:[0,2],why:"לוחצים ידיים עם אנשים. בקטע: chefs shake their customers’ hands."}
+  ]},
+ wb:{title:"השלימי מילה מהמחסן (Words 2, תרגיל B)",c:C.more,task:"השלימי את המילה החסרה מתוך מחסן המילים:",
+  intro:"משפטים חדשים שלי עם המילים מעמ׳ 24. כל מילה מתאימה למשפט אחד.",
+  bank:["typical","according to","world","nation","lemon","warm","meals","guide","history","certain","fell in love","bowls"],
+  qs:[
+   {t:"fill",q:"Our ___ showed us the old city and told us interesting stories.",a:["guide"],why:"guide = מדריך – מי שמראה את הדרך ומסביר."},
+   {t:"fill",q:"___ the weather report, it will rain tomorrow.",a:["according to","According to"],why:"According to = לפי. לפי תחזית מזג האוויר…"},
+   {t:"fill",q:"I’m ___ that I left my keys on the table. I saw them there.",a:["certain"],why:"certain = בטוח."},
+   {t:"fill",q:"We eat three ___ a day: breakfast, lunch and dinner.",a:["meals"],why:"meals = ארוחות."},
+   {t:"fill",q:"Mount Everest is the tallest mountain in the ___.",a:["world"],why:"in the world = בעולם."},
+   {t:"fill",q:"It’s cold outside. Wear a ___ coat.",a:["warm"],why:"warm = חם. בקטע: his warm smile – חיוך חם."},
+   {t:"fill",q:"On a ___ school day, I wake up at seven o’clock.",a:["typical"],why:"typical day = יום רגיל, טיפוסי."},
+   {t:"fill",q:"The puppy was so cute that we ___ with it.",a:["fell in love"],why:"fell in love = התאהבנו. בקטע: people fell in love with him."}
+  ]},
+ gps:{title:"הווה פשוט בקטע: יום של שף",c:C.gram,task:"השלימי בהווה פשוט:",
+  intro:"פסקה 1 מתארת מה שף עושה <b>בכל יום</b> – הרגל. לכן היא כתובה בהווה פשוט: he plans, he goes, he makes sure.",
+  qs:[
+   {t:"fill",q:"A chef ___ (plan) the menu for the day.",a:["plans"],why:"a chef = he ← מוסיפים s: `plans`."},
+   {t:"fill",q:"After that, he ___ (go) to the market.",a:["goes"],why:"go נגמר ב-o ← `goes`."},
+   {t:"fill",q:"He ___ (oversee) the work of the other cooks.",a:["oversees"],why:"he ← `oversees`."},
+   {t:"fill",q:"Many chefs ___ (like) to welcome their customers.",a:["like"],why:"מלכודת! `many chefs` = they ← בלי s: `like`."},
+   {t:"fill",q:"A chef ___ (not / cook) only. He does many other things.",a:["doesn't cook","does not cook"],why:"שלילה עם he: `doesn't` + cook (בלי s)."},
+   {t:"mc",task:"בחרי את התשובה הנכונה:",q:"Why is paragraph 1 written in the Present Simple?",o:["It tells what chefs usually do every day.","It tells what a chef is doing right now.","It tells what Moshik did in the past."],c:0,why:"הווה פשוט = הרגלים ודברים שקורים בדרך כלל. פסקה 1 מתארת יום רגיל של שף."}
+  ]},
+ gpst:{title:"עבר פשוט בקטע: הסיפור של מושיק",c:C.gram,task:"השלימי בעבר פשוט:",
+  intro:"פסקאות 3–5 מספרות מה מושיק <b>עשה</b> – סיפור שכבר קרה. לכן הן בעבר פשוט. שימי לב: חלק מהפעלים מיוחדים!",
+  qs:[
+   {t:"fill",q:"Moshik ___ (begin) cooking when he was seven.",a:["began"],why:"begin הוא פועל מיוחד ← `began`."},
+   {t:"fill",q:"He ___ (teach) himself how to cook.",a:["taught"],why:"teach ← `taught` (פועל מיוחד)."},
+   {t:"fill",q:"In 2012, Moshik ___ (open) a new restaurant.",a:["opened"],why:"פועל רגיל ← `opened`."},
+   {t:"fill",q:"In 2013, he ___ (become) a judge on a cooking show.",a:["became"],why:"become ← `became`."},
+   {t:"fill",q:"People ___ (fall) in love with him.",a:["fell"],why:"fall ← `fell`."},
+   {t:"fill",q:"In 2020, he ___ (come) back to Israel.",a:["came"],why:"come ← `came`."}
+  ]},
+ gq:{title:"שאלות ושלילה על מושיק",c:C.gram,
+  intro:"כמו בבוחן: הופכים משפטים מהקטע לשאלה או לשלילה. קודם מזהים את הזמן!",
+  qs:[
+   {t:"write",task:"הפכי לשלילה – כתבי את כל המשפט:",q:"Moshik went to cooking school.",a:["Moshik didn't go to cooking school."],why:"עבר ← `didn't` + go. וזה גם נכון לפי הקטע – הוא לימד את עצמו!"},
+   {t:"write",task:"הפכי לשאלת כן/לא:",q:"Moshik worked in Holland.",a:["Did Moshik work in Holland?"],why:"עבר ← `Did` + Moshik + work (בלי ed)."},
+   {t:"write",task:"שאלי שאלה על המילים המודגשות:",q:"Moshik opened a new restaurant **in 2012**.",a:["When did Moshik open a new restaurant?","When did Moshik open a restaurant?","When did he open a new restaurant?","What year did Moshik open a new restaurant?","In what year did Moshik open a new restaurant?"],why:"זמן ← `When` + did + Moshik + open."},
+   {t:"write",task:"שאלי שאלה על המילים המודגשות:",q:"Moshik closed his restaurant **because of the coronavirus**.",a:["Why did Moshik close his restaurant?","Why did he close his restaurant?"],why:"סיבה ← `Why` + did + Moshik + close."},
+   {t:"write",task:"שאלי שאלה על המילים המודגשות:",q:"A chef goes to the market **every day**.",a:["How often does a chef go to the market?","When does a chef go to the market?"],why:"every day = כל יום ← `How often`. הווה פשוט, a chef = he ← `does` + go."},
+   {t:"write",task:"שאלי שאלה על המילים המודגשות:",q:"Moshik’s favorite ingredient is **love**.",a:["What is Moshik's favorite ingredient?","What's Moshik's favorite ingredient?"],why:"יש is במשפט ← בלי does: `What is` Moshik’s favorite ingredient?"},
+   {t:"write",task:"יש טעות אחת במשפט – כתבי אותו נכון:",q:"Moshik didn't went to cooking school.",a:["Moshik didn't go to cooking school."],why:"אחרי didn't – פועל בסיס: `go`."}
+  ]},
+ wr:{title:"האם היית רוצה להיות שף?",c:C.book,book:true,
+  intro:"כמו תרגיל D בעמ׳ 23: כתבי לפחות שני משפטים באנגלית. אפשר להיעזר במילים מהספר. כאן אין תשובה אחת נכונה – הבדיקה עוזרת לבדוק שכתבת מספיק.",
+  bank:["amazing","certain","feed","imagine","job","prefer","serve","travel","unusual","work","world","bowl"],
+  qs:[
+   {t:"free",q:"Would you like to be a chef? Why or why not?",model:"I don’t want to be a chef. I prefer to work with animals, but I love to eat amazing food! / I want to be a chef. I’m certain everyone will love my food.",why:"בדקי שכתבת: תשובה (I want / I don’t want), סיבה (because…), ולפחות שני משפטים. שימי לב ל-s בהווה פשוט ולאות גדולה בתחילת משפט."}
+  ]}
+};
+const ORDER=GROUPS.flatMap(g=>g.ids);
+
+/* ---------------- helpers ---------------- */
+function enq(s){return s.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}
+function paraName(p){return p==="t2"?T2:P1+p}
+function groupHits(q,v){const n=" "+norm(v)+" ";return q.kw.filter(g=>g.some(k=>n.includes(" "+k))).length}
+function correct(q,v){
+  if(q.t==="mc") return v===q.c;
+  if(q.t==="order") return Array.isArray(v)&&v.every((x,i)=>x===q.c[i]);
+  if(q.t==="pick2") return Array.isArray(v)&&v.length===2&&q.c.every(k=>v.includes(k));
+  if(q.t==="free") return sentences(v)>=2;
+  if(!v||!String(v).trim()) return false;
+  if(q.t==="open") return groupHits(q,v)>=(q.need||q.kw.length);
+  const n=norm(v), acc=[...q.a];
+  if(q.t==="fill") q.a.forEach(a=>acc.push(q.q.replace(/___\s*(\([^)]*\))?/,a)));
+  return acc.some(a=>norm(a)===n);
+}
+function sentences(v){return String(v||"").split(/[.!?\n]+/).filter(s=>s.trim().split(/\s+/).length>=3).length}
+function filled(q,v){
+  if(q.t==="mc") return v!==null&&v!==undefined;
+  if(q.t==="order") return Array.isArray(v)&&v.every(x=>x>0);
+  if(q.t==="pick2") return Array.isArray(v)&&v.length===2;
+  return !!(v&&String(v).trim());
+}
+function hintFor(q,v){
+  if(q.t==="free"){
+    const n=sentences(v);
+    return n<2?`כתבת ${n} משפט${n===1?"":"ים"} מלא${n===1?"":"ים"}. צריך לפחות שניים – כל משפט מסתיים בנקודה.`:"";
+  }
+  if(q.t==="order"){
+    const right=v.filter((x,i)=>x===q.c[i]).length, dup=new Set(v).size<v.length;
+    return dup?"השתמשת באותו מספר פעמיים – כל מספר 1–4 מופיע פעם אחת בלבד.":`${right} מתוך 4 במקום הנכון. חפשי את השנים בפסקאות 3–5 וסדרי לפיהן.`;
+  }
+  if(q.t==="pick2"){
+    const r=v.filter(k=>q.c.includes(k)).length;
+    return r===1?"אחת מהבחירות נכונה ואחת לא. נסי להגיד את הצירוף בקול – הוא נשמע הגיוני?":"שתי הבחירות לא מתאימות. איזה צירוף נשמע הגיוני באנגלית?";
+  }
+  if(q.t==="open"){
+    const h=groupHits(q,v), need=q.need||q.kw.length;
+    let s=(need>1&&h>0&&h<need)?(q.kw.length>need?`יש בתשובה דבר אחד נכון – צריך ${need===2?"שניים":need}. `:"התשובה חלקית – חסר עוד משהו. "):"";
+    return s+`התשובה נמצאת ב${paraName(q.para)}.`;
+  }
+  if(q.t==="mc"){
+    if(q.para) return `קראי שוב את ${paraName(q.para)} ובדקי כל מילה במשפט מול הטקסט.`;
+    if(q.he) return "נסי לקרוא את המשפט כולו עם כל אחת מהאפשרויות – איזו הגיונית?";
+    return "חשבי שוב: על מה הפסקה מדברת – הרגל, עכשיו, או משהו שקרה?";
+  }
+  if(/\b(didnt|doesnt|dont|isnt|arent|wasnt|werent)\b/i.test(String(v))) return "חסר גרש (’) במילת השלילה: כותבים `didn't`, `doesn't`, `don't`.";
+  return diagnose(q,String(v||""),{tense:"mix"});
+}
+function answerText(q){
+  if(q.t==="mc") return q.o[q.c];
+  if(q.t==="pick2") return q.c.map(k=>q.q+" "+q.o[k]).join(" · ");
+  if(q.t==="open"||q.t==="order"||q.t==="free") return q.model;
+  return q.a[0];
+}
+
+/* ---------------- state ---------------- */
+let store={};
+try{store=JSON.parse(localStorage.getItem("moshik-v1")||"{}")||{}}catch(e){store={}}
+function save(){try{localStorage.setItem("moshik-v1",JSON.stringify(store))}catch(e){}}
+let cur=null;
+const app=document.getElementById("app");
+
+/* ---------------- reading pane ---------------- */
+const HAS_SCAN=false;
+let part=1, zoom=100, view="text", editing={1:false,2:false};
+let TXT={};
+try{TXT=JSON.parse(localStorage.getItem("moshik-text-v1")||"{}")||{}}catch(e){TXT={}}
+function saveTxt(){try{localStorage.setItem("moshik-text-v1",JSON.stringify(TXT))}catch(e){}}
+const aidStage={};
+const tv=document.getElementById("textview");
+
+function cleanText(raw,pt){
+  let lines=String(raw).replace(/\r/g,"").split("\n");
+  lines=lines.filter(l=>!/[\u0590-\u06FF]/.test(l))                       // footnotes in Hebrew / Arabic
+             .filter(l=>!/^\s*(Who is Moshik Roth\??|Part (One|Two)|The Michelin Guide|[A-Z\s]{3,}|\d{1,2})\s*$/.test(l));
+  lines=lines.map(l=>l.replace(/^\s*(5|10|15|20|25|30|35|40)\s+(?=[a-z])/,""));   // margin line numbers
+  let t=lines.join("\n").replace(/(\w)-\n(\w)/g,"$1$2");
+  const clean=x=>x.replace(/\s*\n\s*/g," ").replace(/\s+/g," ")
+     .replace(/(^|\s)(5|10|15|20|25|30|35|40)\s+(?=[a-z])/g,"$1")
+     .replace(/([a-z])[¹²³]/g,"$1").replace(/([a-z])[123](?=[\s.,;:!?”"’]|$)/g,"$1")
+     .replace(/^(Part (One|Two)\s*)/i,"").trim();
+  if(pt===2) return [clean(t).replace(/^\d{1,2}\s+(?=[A-Z])/,"")];
+  const blocks=t.split(/\n\s*\n/).map(clean).filter(Boolean);
+  if(blocks.length>=2) return blocks.map(b=>b.replace(/^[1-5]\s+(?=[A-Z“"])/,""));
+  const flat=clean(t), cuts=[]; let from=0;
+  for(let n=1;n<=5;n++){
+    const re=new RegExp("(^|\\s)"+n+"\\s+(?=[A-Z“\"])","g"); re.lastIndex=from;
+    const m=re.exec(flat); if(!m) break;
+    cuts.push([m.index+m[1].length, m.index+m[0].length]); from=m.index+m[0].length;
+  }
+  if(!cuts.length) return [flat];
+  const out=[]; if(cuts[0][0]>0){const pre=flat.slice(0,cuts[0][0]).trim(); if(pre.split(" ").length>6) out.push(pre);}
+  cuts.forEach((c,k)=>out.push(flat.slice(c[1],k+1<cuts.length?cuts[k+1][0]:undefined).trim()));
+  return out.filter(Boolean);
+}
+function paraKey(k){return part===2?"t2":k+1}
+function wordsHTML(text){
+  return text.split(/([A-Za-z]+(?:[’'][A-Za-z]+)?)/).map((x,k)=>k%2?`<span class="w">${esc(x)}</span>`:esc(x)).join("");
+}
+function aidHTML(key){
+  const h=HELP[key], st=aidStage[key]||0; if(!h) return "";
+  let o=`<div class="aid2" data-aid="${key}">`;
+  if(st===0) o+=`<button data-step="1">💡 עזרה לפסקה</button>`;
+  if(st>=1) o+=`<div class="box"><b>שאלת כיוון:</b> ${h.q}</div>`;
+  if(st===1) o+=`<button data-step="2">מילים חשובות בפסקה</button>`;
+  if(st>=2) o+=`<div class="box"><b>מילים חשובות:</b><div class="words">${h.w.map(([e,t])=>`<span><bdi dir="ltr">${esc(e)}</bdi> = ${t}</span>`).join("")}</div></div>`;
+  if(st===2) o+=`<button data-step="3">הסבר בעברית</button>`;
+  if(st>=3) o+=`<div class="box"><b>הסבר:</b> ${h.e}</div>`;
+  return o+`</div>`;
+}
+function bindAid(root){
+  root.querySelectorAll(".aid2 [data-step]").forEach(b=>b.onclick=()=>{
+    const key=b.closest(".aid2").dataset.aid; aidStage[key]=+b.dataset.step;
+    b.closest(".aid2").outerHTML=aidHTML(key); bindAid(root);
+  });
+}
+function renderText(){
+  const paras=TXT[part];
+  if(!paras||editing[part]){
+    const cur=paras?paras.join("\n\n"):"";
+    tv.innerHTML=`<div class="howto-paste"><h3 style="font-size:22px;margin-bottom:4px">${part===1?"Part One":"Part Two"} – הדבקת הטקסט</h3>
+      <p style="margin:4px 0">כדי לקבל את הקטע כטקסט מודפס, מעתיקים אותו פעם אחת מהצילום ומדביקים כאן:</p>
+      <ol>
+        <li><b>במחשב:</b> פותחים את הצילום של ${part===1?"עמ׳ 22":"עמ׳ 23"} ב-Chrome, לוחצים עליו קליק ימני ← <b><bdi dir="ltr">Search with Google Lens</bdi></b> ← <b><bdi dir="ltr">Text</bdi></b> ← <b><bdi dir="ltr">Select all text</bdi></b> ← <b><bdi dir="ltr">Copy</bdi></b>.</li>
+        <li><b>בטלפון:</b> פותחים את הצילום ב-Google Lens (או בגלריה של אייפון/אנדרואיד: לחיצה ארוכה על הטקסט ← "בחר הכל" ← "העתק"), ושולחים את הטקסט לעצמכם.</li>
+        <li>מדביקים בתיבה ולוחצים <b>הצגה</b>. הדף מנקה לבד את מספרי השורות ואת ההערות למטה${part===1?", ומחלק לפסקאות לפי המספרים 1–5":""}.</li>
+      </ol></div>
+      <textarea class="paste" id="pastebox" dir="ltr" placeholder="Paste the text here…">${esc(cur)}</textarea>
+      <div class="row"><button class="btn2" id="pasteok">הצגה</button>${paras?`<button class="btn2 ghost" id="pastecancel">ביטול</button>`:""}${HAS_SCAN?`<button class="btn2 ghost" id="toscan">בינתיים – לקרוא מהצילום</button>`:""}</div>
+      <p class="warn" id="pastewarn"></p>`;
+    document.getElementById("pasteok").onclick=()=>{
+      const raw=document.getElementById("pastebox").value;
+      if(raw.trim().split(/\s+/).length<20){document.getElementById("pastewarn").textContent="נראה שהטקסט קצר מדי – בדקו שהעתקתם את כל הקטע.";return;}
+      TXT[part]=cleanText(raw,part); editing[part]=false; saveTxt(); renderText();
+    };
+    const pc=document.getElementById("pastecancel"); if(pc) pc.onclick=()=>{editing[part]=false;renderText()};
+    const ts=document.getElementById("toscan"); if(ts) ts.onclick=()=>setView("scan");
+    return;
+  }
+  let h=`<div class="tv">`;
+  if(part===1) h+=`<h3>Who is Moshik Roth?</h3>`; else h+=`<h3>The Michelin Guide</h3>`;
+  paras.forEach((p,k)=>{
+    const key=paraKey(k);
+    h+=`<div class="para" data-p="${key}">${part===1?`<span class="pnum">${k+1}</span>`:""}${wordsHTML(p)}</div>`+aidHTML(key);
+  });
+  const warn=part===1&&paras.length!==5?`<span class="warn">זוהו ${paras.length} פסקאות במקום 5. אפשר לתקן בעריכה – שורה ריקה בין פסקה לפסקה.</span>`:"";
+  h+=`<div class="tv-foot"><span>לחיצה על מילה מציגה את התרגום שלה. נסי קודם לנחש מהמשפט!</span>${warn}<button id="edittxt">עריכת הטקסט</button></div></div>`;
+  tv.innerHTML=h;
+  document.getElementById("edittxt").onclick=()=>{editing[part]=true;renderText()};
+  bindAid(tv);
+}
+/* word popup */
+const tip=document.createElement("div"); tip.className="tip"; tip.hidden=true; document.body.appendChild(tip);
+let selW=null;
+function closeTip(){tip.hidden=true; if(selW) selW.classList.remove("sel"); selW=null;}
+tv.addEventListener("click",e=>{
+  const w=e.target.closest(".w"); if(!w) return;
+  e.stopPropagation();
+  if(selW===w){closeTip();return;}
+  closeTip(); selW=w; w.classList.add("sel");
+  const all=[...w.closest(".para").querySelectorAll(".w")], i=all.indexOf(w);
+  const lw=x=>x.textContent.toLowerCase().replace(/[’']s$/,"").replace(/[’']/g,"'");
+  let phrase=null;
+  for(const [ph,he] of PHR){
+    const parts=ph.split(" ");
+    for(let s=Math.max(0,i-parts.length+1);s<=i;s++){
+      if(s+parts.length<=all.length&&parts.every((pp,k)=>lw(all[s+k])===pp)){phrase=[ph,he];break;}
+    }
+    if(phrase) break;
+  }
+  const word=lw(w), base=DICT[word]||DICT[word.replace(/s$/,"")]||DICT[word.replace(/es$/,"")];
+  let html;
+  if(phrase) html=`<span class="tw">${esc(phrase[0])}</span>${phrase[1]}`;
+  else if(base) html=`<span class="tw">${esc(w.textContent)}</span>${base}`;
+  else html=`<span class="tw">${esc(w.textContent)}</span><span class="tn">המילה לא ברשימה – נסי להבין אותה מהמשפט 🙂</span>`;
+  tip.innerHTML=html; tip.hidden=false;
+  const r=w.getBoundingClientRect(), tw=tip.offsetWidth;
+  let left=r.left+window.scrollX+r.width/2-tw/2; left=Math.max(8,Math.min(left,document.documentElement.clientWidth-tw-8));
+  tip.style.left=left+"px"; tip.style.top=(r.bottom+window.scrollY+6)+"px";
+});
+document.addEventListener("click",e=>{if(!tip.hidden&&!e.target.closest(".tip"))closeTip()});
+document.querySelector(".pane-read").addEventListener("scroll",closeTip);
+
+function renderScanHelp(){
+  const sh=document.getElementById("scanhelp"); if(!sh) return;
+  const keys=part===1?[1,2,3,4,5]:["t2"];
+  sh.innerHTML=`<p style="font-weight:700;margin:12px 0 0">עזרה לפי פסקה:</p>`+keys.map(k=>`<div style="margin-top:6px"><b>${k==="t2"?"Part Two":"פסקה "+k}</b>${aidHTML(k).replace('class="aid2"','class="aid2" style="margin-left:0"')}</div>`).join("");
+  bindAid(sh);
+}
+function setView(v){
+  if(!HAS_SCAN) v="text";
+  view=v; closeTip();
+  document.querySelectorAll("[data-view]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.view===v));
+  tv.hidden=v!=="text";
+  const sv=document.getElementById("scanview"); if(sv) sv.hidden=v!=="scan";
+  if(v==="text") renderText(); else renderScanHelp();
+}
+function setPart(p){
+  part=p; closeTip();
+  document.querySelectorAll("[data-part]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.part===p));
+  if(HAS_SCAN){document.getElementById("scan1").hidden=p!==1;document.getElementById("scan2").hidden=p!==2;}
+  setView(view);
+}
+document.querySelectorAll("[data-part]").forEach(b=>b.onclick=()=>setPart(+b.dataset.part));
+document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>setView(b.dataset.view));
+function setZoom(z){
+  zoom=Math.max(80,Math.min(220,z));
+  tv.style.setProperty("--tz",zoom/100);
+  document.querySelectorAll(".scan").forEach(s=>s.style.width=Math.max(100,zoom)+"%");
+}
+document.getElementById("zin").onclick=()=>setZoom(zoom+15);
+document.getElementById("zout").onclick=()=>setZoom(zoom-15);
+let hlTimer=null;
+function showPara(p){
+  const pt=p==="t2"?2:1;
+  if(part!==pt) setPart(pt);
+  setTab("read",true);
+  let el=null;
+  if(view==="text"&&TXT[pt]&&!editing[pt]) el=tv.querySelector(`.para[data-p="${p}"]`);
+  if(!el&&HAS_SCAN){ if(view!=="scan") setView("scan"); el=document.querySelector(`[data-hl="${p==="t2"?"t2":"p"+p}"]`); }
+  if(!el) return;
+  document.querySelectorAll(".hl.on,.para.on").forEach(h=>h.classList.remove("on"));
+  el.classList.add("on");
+  const wrap=document.querySelector(".pane-read");
+  requestAnimationFrame(()=>{
+    if(getComputedStyle(wrap).position==="sticky"){
+      const top=el.getBoundingClientRect().top-wrap.getBoundingClientRect().top+wrap.scrollTop-40;
+      wrap.scrollTo({top,behavior:"smooth"});
+    }else el.scrollIntoView({behavior:"smooth",block:"center"});
+  });
+  clearTimeout(hlTimer); hlTimer=setTimeout(()=>el.classList.remove("on"),6000);
+}
+
+/* ---------------- tabs ---------------- */
+function setTab(t,keep){
+  document.body.dataset.tab=t;
+  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));
+  if(!keep && window.matchMedia("(max-width:1099px)").matches) window.scrollTo(0,0);
+}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+
+/* ---------------- practice: home ---------------- */
+function renderHome(){
+  const done=ORDER.filter(id=>store[id]).length;
+  let h=`<div class="home-intro"><h2 style="font-size:24px">תרגול ושאלות</h2><ol>
+    <li>קראי קודם את הקטע באנגלית. מילה לא מוכרת? לחצי עליה. נתקעת בפסקה? יש כפתור 💡 עזרה – בשלבים.</li>
+    <li>בחרי דף, עני על כל השאלות ולחצי <b>בדיקה</b>.</li>
+    <li>בבדיקה הראשונה מקבלים רק ✓/✗ ורמז – כולל כפתור שמסמן בקטע איפה לחפש. התשובות וההסברים מופיעים רק אחרי הבדיקה השנייה.</li>
+  </ol><p class="note">סיימת ${done} מתוך ${ORDER.length} דפים.</p></div>`;
+  GROUPS.forEach(g=>{
+    h+=`<div class="group-h" style="--c:${g.c}"><span class="bar"></span><h2 style="font-size:22px">${g.title}</h2></div><div class="tiles">`;
+    g.ids.forEach(id=>{
+      const s=SETS[id], st=store[id];
+      const status=st?`<span class="status done">✓ ${s.qs[0].t==="free"?"נכתב":st.first+"/"+st.total+" בניסיון ראשון"}</span>`:`<span class="status">${s.qs[0].t==="free"?"כתיבה":s.qs.length+" שאלות"}</span>`;
+      h+=`<button class="tile" style="--c:${s.c}" data-go="${id}"><span>${s.title}</span>${status}</button>`;
+    });
+    h+=`</div>`;
+  });
+  app.innerHTML=h;
+  app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>openSet(b.dataset.go));
+}
+
+/* ---------------- practice: set ---------------- */
+function openSet(id){
+  const s=SETS[id];
+  cur={id,s,vals:s.qs.map(q=>q.t==="mc"?null:q.t==="order"?q.items.map(()=>0):q.t==="pick2"?[]:""),attempt:0,res:s.qs.map(()=>null),first:0,hints:[],hints2:[]};
+  renderSet(); app.scrollIntoView({block:"start"});
+}
+function renderSet(){
+  const s=cur.s, idx=ORDER.indexOf(cur.id);
+  let h=`<div style="--c:${s.c}"><div class="setbar"><button class="link" id="home">כל הדפים</button><span class="counter">דף ${idx+1} מתוך ${ORDER.length}</span></div>
+  <span class="chip">${s.book?"מהספר":"תרגול נוסף"}</span><h2 style="font-size:26px">${s.title}</h2>
+  <div class="intro"><p>${s.intro}</p>${s.bank?`<div class="bank">${s.bank.map(w=>`<span>${esc(w)}</span>`).join("")}</div>`:""}</div>`;
+  if(HAS_SCAN&&(cur.id==="b1"||cur.id==="b2")) h+=`<details class="book"><summary>לראות את השאלות כמו שהן מופיעות בספר</summary><img src="data:image/jpeg;base64," alt="השאלות בעמוד 23 בספר"></details>`;
+  if(s.task) h+=`<p style="font-weight:700;margin:16px 0 4px">${s.task}</p>`;
+  s.qs.forEach((q,i)=>{
+    const r=cur.res[i], cls=r===true?"ok":r===false?"bad":"";
+    const locked=r===true||cur.attempt>=2;
+    h+=`<div class="q ${cls}" id="q${i}"><div class="qhead"><span class="qnum">${i+1}</span><div class="qbody">`;
+    if(q.task) h+=`<div class="qtask">${q.task}</div>`;
+    h+=`<div class="qtext">${q.t==="pick2"?`<span style="color:var(--teal)">${esc(q.q)}</span> + …`:enq(q.q||"")}</div>`;
+    if(q.t==="mc"||q.t==="pick2"){
+      const sel=k=>q.t==="mc"?cur.vals[i]===k:cur.vals[i].includes(k);
+      h+=`<div class="opts ${q.he?"he":""}" role="group">`+q.o.map((o,k)=>`<button class="opt ${sel(k)?"sel":""}" data-q="${i}" data-k="${k}" ${locked?"disabled":""} aria-pressed="${sel(k)}">${esc(o)}</button>`).join("")+`</div>`;
+    }else if(q.t==="order"){
+      h+=q.items.map((it,k)=>`<div class="orow"><select data-q="${i}" data-k="${k}" ${locked?"disabled":""} aria-label="מספר למשפט ${it[0]}"><option value="0">–</option>${[1,2,3,4].map(n=>`<option value="${n}" ${cur.vals[i][k]===n?"selected":""}>${n}</option>`).join("")}</select><span>${esc(it)}</span></div>`).join("");
+    }else{
+      const big=q.t==="open"||q.t==="free"||q.t==="write";
+      const val=esc(String(cur.vals[i]||"")).replace(/"/g,"&quot;");
+      h+=big?`<textarea class="ans" data-q="${i}" dir="ltr" autocomplete="off" spellcheck="false" placeholder="Write here…" ${locked?"disabled":""} aria-label="תשובה לשאלה ${i+1}">${val}</textarea>`
+            :`<input class="ans" data-q="${i}" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="…" value="${val}" ${locked?"disabled":""} aria-label="תשובה לשאלה ${i+1}">`;
+    }
+    if(r===true) h+=`<div class="mark">✓ ${q.t==="free"?"כתבת מספיק – כל הכבוד":"נכון"}</div>`;
+    if(r===false&&cur.attempt===1){
+      h+=`<div class="mark">✗ עוד לא – נסי לתקן</div>`;
+      if(cur.hints[i]) h+=`<div class="hint"><span class="hint-l">רמז:</span> ${rich(cur.hints[i])}</div>`;
+      if(q.para) h+=`<button class="showme" data-para="${q.para}">הראי לי בקטע איפה לחפש</button>`;
+    }
+    if(cur.attempt>=2&&(r===false||q.t==="open"||q.t==="free"||q.t==="order")){
+      const lbl=q.t==="open"||q.t==="free"?"תשובה לדוגמה:":"התשובה הנכונה:";
+      h+=`<div class="reveal">${r===false&&cur.hints2[i]&&!["open","free"].includes(q.t)?`<div class="hint"><span class="hint-l">מה קרה בתשובה שלך:</span> ${rich(cur.hints2[i])}</div>`:""}<div>${lbl}</div><div class="right">${esc(answerText(q))}</div><div class="why">${rich(q.why)}</div>${q.para?`<button class="showme" data-para="${q.para}">הראי לי בקטע</button>`:""}</div>`;
+    }
+    h+=`</div></div></div>`;
+  });
+  h+=`<div class="checkbar"><div class="msg" id="msg"></div><div id="btns"></div></div>
+  <div class="navrow">${idx>0?`<button class="btn ghost" id="prev">הדף הקודם</button>`:"<span></span>"}${idx<ORDER.length-1?`<button class="btn ghost" id="next">הדף הבא</button>`:"<span></span>"}</div></div>`;
+  app.innerHTML=h;
+  document.getElementById("home").onclick=()=>{cur=null;renderHome();app.scrollIntoView({block:"start"})};
+  const pv=document.getElementById("prev"); if(pv) pv.onclick=()=>openSet(ORDER[idx-1]);
+  const nx=document.getElementById("next"); if(nx) nx.onclick=()=>openSet(ORDER[idx+1]);
+  app.querySelectorAll(".showme").forEach(b=>b.onclick=()=>showPara(isNaN(+b.dataset.para)?b.dataset.para:+b.dataset.para));
+  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.q,k=+b.dataset.k,q=s.qs[i];
+    if(q.t==="mc") cur.vals[i]=k;
+    else{const a=cur.vals[i];const p=a.indexOf(k);if(p>=0)a.splice(p,1);else{if(a.length>=2)a.shift();a.push(k)}}
+    const box=document.getElementById("q"+i);
+    box.querySelectorAll(".opt").forEach(o=>{const on=q.t==="mc"?+o.dataset.k===cur.vals[i]:cur.vals[i].includes(+o.dataset.k);o.classList.toggle("sel",on);o.setAttribute("aria-pressed",on)});
+    updateBar();
+  });
+  app.querySelectorAll("select").forEach(sel=>sel.onchange=()=>{cur.vals[+sel.dataset.q][+sel.dataset.k]=+sel.value;updateBar()});
+  app.querySelectorAll(".ans").forEach(inp=>inp.oninput=()=>{cur.vals[+inp.dataset.q]=inp.value;updateBar()});
+  updateBar();
+}
+function updateBar(){
+  const s=cur.s,n=s.qs.length;
+  const answered=s.qs.filter((q,i)=>filled(q,cur.vals[i])).length;
+  const right=cur.res.filter(r=>r===true).length;
+  const msg=document.getElementById("msg"),btns=document.getElementById("btns");
+  if(cur.attempt===0){
+    msg.textContent=answered<n?`ענית על ${answered} מתוך ${n}. הבדיקה נפתחת כשכל השאלות מלאות.`:"מוכנה? אפשר לבדוק.";
+    btns.innerHTML=`<button class="btn" id="check" ${answered<n?"disabled":""}>בדיקה</button>`;
+  }else if(cur.attempt===1){
+    msg.textContent=`${right} מתוך ${n} נכונות. תקני את המסומנות ב-✗ ובדקי שוב – התשובות עוד לא מתגלות.`;
+    btns.innerHTML=`<button class="btn" id="check" ${answered<n?"disabled":""}>בדיקה שנייה</button>`;
+  }else{
+    msg.innerHTML=cur.first===n?`<b>מושלם!</b> ${n} מתוך ${n} כבר בניסיון הראשון.`:`בניסיון הראשון: ${cur.first} מתוך ${n}. בסוף: ${right} מתוך ${n}. קראי את ההסברים.`;
+    btns.innerHTML=`<button class="btn ghost" id="again">לתרגל שוב את הדף</button>`;
+  }
+  const ch=document.getElementById("check"); if(ch) ch.onclick=doCheck;
+  const ag=document.getElementById("again"); if(ag) ag.onclick=()=>openSet(cur.id);
+}
+function doCheck(){
+  const s=cur.s;
+  cur.res=s.qs.map((q,i)=>cur.res[i]===true?true:correct(q,cur.vals[i]));
+  const hs=s.qs.map((q,i)=>cur.res[i]?null:hintFor(q,cur.vals[i]));
+  if(cur.attempt===0) cur.hints=hs; else cur.hints2=hs;
+  cur.attempt++;
+  const right=cur.res.filter(Boolean).length;
+  if(cur.attempt===1){cur.first=right; if(right===s.qs.length) cur.attempt=2;}
+  if(cur.attempt>=2){const p=store[cur.id];store[cur.id]={first:Math.max(cur.first,p?p.first:0),total:s.qs.length};save();}
+  renderSet();
+  const fb=cur.res.indexOf(false);
+  const t=document.getElementById(fb>=0?"q"+fb:"msg"); if(t) t.scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+setPart(1);
+renderHome();
+</script>
+</body>
+</html>
