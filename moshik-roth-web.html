@@ -108,6 +108,18 @@ details.aid[open] summary{margin-bottom:8px}
 .warn{color:var(--bad);font-weight:600;font-size:16px}
 .tv-foot{direction:rtl;text-align:right;font-family:'Assistant',Arial,sans-serif;font-size:15px;color:var(--muted);margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 .tv-foot button{background:none;border:none;color:var(--muted);text-decoration:underline;padding:4px}
+#printarea{display:none}
+@media print{
+  @page{margin:18mm 16mm}
+  body{background:#fff !important;color:#000 !important}
+  body > *:not(#printarea){display:none !important}
+  #printarea{display:block;direction:ltr;text-align:left;font-family:Georgia,'Times New Roman',serif;color:#000}
+  #printarea h1{font-family:Georgia,serif;font-size:24pt;margin:0 0 4pt}
+  #printarea h2{font-family:Georgia,serif;font-size:14pt;color:#555;margin:0 0 12pt;font-weight:normal}
+  #printarea .pp{font-size:13pt;line-height:1.7;margin:0 0 10pt;padding-left:26pt;position:relative;break-inside:avoid}
+  #printarea .pn{position:absolute;left:0;top:0;font-weight:bold}
+  #printarea .part2{margin-top:18pt}
+}
 
 /* practice pane */
 .home-intro{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:14px}
@@ -567,18 +579,27 @@ function cleanText(raw,pt){
      .replace(/([a-z])[¹²³]/g,"$1").replace(/([a-z])[123](?=[\s.,;:!?”"’]|$)/g,"$1")
      .replace(/^(Part (One|Two)\s*)/i,"").trim();
   if(pt===2) return [clean(t).replace(/^\d{1,2}\s+(?=[A-Z])/,"")];
-  const blocks=t.split(/\n\s*\n/).map(clean).filter(Boolean);
-  if(blocks.length>=2) return blocks.map(b=>b.replace(/^[1-5]\s+(?=[A-Z“"])/,""));
-  const flat=clean(t), cuts=[]; let from=0;
-  for(let n=1;n<=5;n++){
-    const re=new RegExp("(^|\\s)"+n+"\\s+(?=[A-Z“\"])","g"); re.lastIndex=from;
-    const m=re.exec(flat); if(!m) break;
-    cuts.push([m.index+m[1].length, m.index+m[0].length]); from=m.index+m[0].length;
-  }
-  if(!cuts.length) return [flat];
-  const out=[]; if(cuts[0][0]>0){const pre=flat.slice(0,cuts[0][0]).trim(); if(pre.split(" ").length>6) out.push(pre);}
-  cuts.forEach((c,k)=>out.push(flat.slice(c[1],k+1<cuts.length?cuts[k+1][0]:undefined).trim()));
-  return out.filter(Boolean);
+  const splitMarkers=flat=>{
+    const cuts=[]; let from=0;
+    for(let n=1;n<=5;n++){
+      const re=new RegExp("(^|\\s)"+n+"\\s+(?=[A-Z“\"])","g"); re.lastIndex=from;
+      const m=re.exec(flat); if(!m) break;
+      cuts.push([m.index+m[1].length, m.index+m[0].length]); from=m.index+m[0].length;
+    }
+    if(!cuts.length) return [];
+    const out=[]; if(cuts[0][0]>0){const pre=flat.slice(0,cuts[0][0]).trim(); if(pre.split(" ").length>6) out.push(pre);}
+    cuts.forEach((c,k)=>out.push(flat.slice(c[1],k+1<cuts.length?cuts[k+1][0]:undefined).trim()));
+    return out.filter(Boolean);
+  };
+  let paras=[];
+  t.split(/\n\s*\n/).map(clean).filter(Boolean).forEach(b=>{
+    const s=splitMarkers(b);
+    paras.push(...(s.length?s:[b.replace(/^[1-5]\s+(?=[A-Z“"])/,"")]));
+  });
+  // drop a block that repeats text found in another paragraph (e.g. the picture caption)
+  const key=x=>x.toLowerCase().replace(/[^a-z]/g,"");
+  paras=paras.filter((p,i)=>!paras.some((q,j)=>j!==i&&key(q).length>key(p).length&&key(q).includes(key(p))));
+  return paras;
 }
 function paraKey(k){return part===2?"t2":k+1}
 function wordsHTML(text){
@@ -631,10 +652,19 @@ function renderText(){
     h+=`<div class="para" data-p="${key}">${part===1?`<span class="pnum">${k+1}</span>`:""}${wordsHTML(p)}</div>`+aidHTML(key);
   });
   const warn=part===1&&paras.length!==5?`<span class="warn">זוהו ${paras.length} פסקאות במקום 5. אפשר לתקן בעריכה – שורה ריקה בין פסקה לפסקה.</span>`:"";
-  h+=`<div class="tv-foot"><span>לחיצה על מילה מציגה את התרגום שלה. נסי קודם לנחש מהמשפט!</span>${warn}<button id="edittxt">עריכת הטקסט</button></div></div>`;
+  h+=`<div class="tv-foot"><span>לחיצה על מילה מציגה את התרגום שלה. נסי קודם לנחש מהמשפט!</span>${warn}<span><button id="printtxt">🖨️ הדפסת הקטע</button><button id="edittxt">עריכת הטקסט</button></span></div></div>`;
   tv.innerHTML=h;
   document.getElementById("edittxt").onclick=()=>{editing[part]=true;renderText()};
+  document.getElementById("printtxt").onclick=printText;
   bindAid(tv);
+}
+function printText(){
+  let pa=document.getElementById("printarea");
+  if(!pa){pa=document.createElement("div");pa.id="printarea";document.body.appendChild(pa);}
+  let h="";
+  if(TXT[1]) h+=`<h1>Who is Moshik Roth?</h1><h2>Part One</h2>`+TXT[1].map((p,k)=>`<p class="pp"><span class="pn">${k+1}</span>${esc(p)}</p>`).join("");
+  if(TXT[2]) h+=`<div class="part2"><h1>The Michelin Guide</h1><h2>Part Two</h2>`+TXT[2].map(p=>`<p class="pp" style="padding-left:0">${esc(p)}</p>`).join("")+`</div>`;
+  pa.innerHTML=h; window.print();
 }
 /* word popup */
 const tip=document.createElement("div"); tip.className="tip"; tip.hidden=true; document.body.appendChild(tip);
