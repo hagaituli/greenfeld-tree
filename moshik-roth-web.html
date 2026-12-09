@@ -565,6 +565,7 @@ let part=1, zoom=100, view="text", editing={1:false,2:false};
 let TXT={};
 try{TXT=JSON.parse(localStorage.getItem("moshik-text-v1")||"{}")||{}}catch(e){TXT={}}
 function saveTxt(){try{localStorage.setItem("moshik-text-v1",JSON.stringify(TXT))}catch(e){}}
+if(TXT[1]&&TXT[1].length!==5){try{TXT[1]=cleanText(TXT[1].join("\n\n"),1);saveTxt();}catch(e){}}   // repair text saved by an older version
 const aidStage={};
 const tv=document.getElementById("textview");
 
@@ -580,16 +581,20 @@ function cleanText(raw,pt){
      .replace(/^(Part (One|Two)\s*)/i,"").trim();
   if(pt===2) return [clean(t).replace(/^\d{1,2}\s+(?=[A-Z])/,"")];
   const splitMarkers=flat=>{
-    const cuts=[]; let from=0;
-    for(let n=1;n<=5;n++){
-      const re=new RegExp("(^|\\s)"+n+"\\s+(?=[A-Z“\"])","g"); re.lastIndex=from;
-      const m=re.exec(flat); if(!m) break;
-      cuts.push([m.index+m[1].length, m.index+m[0].length]); from=m.index+m[0].length;
+    for(const start of [1,2]){            // 2 = the "1" at the very start was already removed
+      const cuts=[]; let from=0;
+      for(let n=start;n<=5;n++){
+        const re=new RegExp("(^|\\s)"+n+"\\s+(?=[A-Z“\"])","g"); re.lastIndex=from;
+        const m=re.exec(flat); if(!m) break;
+        cuts.push([m.index+m[1].length, m.index+m[0].length]); from=m.index+m[0].length;
+      }
+      if(cuts.length<(start===1?1:2)) continue;
+      const out=[], pre=flat.slice(0,cuts[0][0]).trim();
+      if(pre&&(start===2||pre.split(" ").length>6)) out.push(pre);
+      cuts.forEach((c,k)=>out.push(flat.slice(c[1],k+1<cuts.length?cuts[k+1][0]:undefined).trim()));
+      return out.filter(Boolean);
     }
-    if(!cuts.length) return [];
-    const out=[]; if(cuts[0][0]>0){const pre=flat.slice(0,cuts[0][0]).trim(); if(pre.split(" ").length>6) out.push(pre);}
-    cuts.forEach((c,k)=>out.push(flat.slice(c[1],k+1<cuts.length?cuts[k+1][0]:undefined).trim()));
-    return out.filter(Boolean);
+    return [];
   };
   let paras=[];
   t.split(/\n\s*\n/).map(clean).filter(Boolean).forEach(b=>{
